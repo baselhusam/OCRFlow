@@ -8,8 +8,8 @@
 
 ## The open-source canvas for document AI
 
-**Drag open OCR models onto a canvas, wire them together, and turn any PDF into validated JSON.**<br>
-**Then call the exact same pipeline from your code. Runs on your hardware, and your documents never leave it.**
+**Drag OCR models onto a canvas, wire them together, and turn any PDF into validated JSON.**<br>
+**Then call the exact same pipeline from your code. It runs on your hardware, so your documents stay there too.**
 
 <p>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-5B2EEF.svg?style=flat-square"></a>
@@ -24,6 +24,7 @@
   <a href="#-quick-start"><b>Quick start</b></a> ·
   <a href="#-see-it-in-action">Screenshots</a> ·
   <a href="#-how-it-works">How it works</a> ·
+  <a href="#-the-canvas">Canvas</a> ·
   <a href="#-models">Models</a> ·
   <a href="#-use-it-from-code">API</a> ·
   <a href="#-documentation">Docs</a> ·
@@ -46,20 +47,20 @@
 
 ## ✨ Why OCRFlow?
 
-Document AI today means picking between a **closed cloud API** that sees every invoice, contract, and medical record you send it, or a **pile of glue scripts** wrapped around one library. OCRFlow gives you the open models and the tooling around them in one place.
+Document AI usually means choosing between a **closed cloud API** that sees every invoice, contract, and medical record you send it, or a **pile of glue scripts** wrapped around one library. OCRFlow puts the open models and the tooling around them in one place, and lets you add hosted models only where you choose to.
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
 ### 🧩 Best model for every step
-Detect layout with **Docling**, read text with **Surya**, parse tables with **PaddleOCR**, and extract fields with **Qwen** or **GPT**, all in one graph. Not happy with a step? Swap the node; the rest of the pipeline stays put.
+Detect layout with **Docling**, read text with **Surya**, parse tables with **PaddleOCR**, and extract fields with **Qwen**, **LFM2.5-VL**, or **GPT**, all in one graph. Not happy with a step? Swap the node and keep the rest of the pipeline.
 
 </td>
 <td width="50%" valign="top">
 
 ### 🔌 Typed wires, no silent breakage
-Every port carries a type: `PageArtifact`, `Region[]`, `TextLine[]`, `JSON`. Nodes only connect when the output actually fits the next input, so broken pipelines are caught while you draw them, not in production.
+Every port carries a type: pages, regions, text, tables, formulas, documents, JSON. Wires are colour-coded by type and only connect when the output fits the next input, so a broken pipeline shows up while you draw it, not in production.
 
 </td>
 </tr>
@@ -67,13 +68,13 @@ Every port carries a type: `PageArtifact`, `Region[]`, `TextLine[]`, `JSON`. Nod
 <td width="50%" valign="top">
 
 ### 👀 See every intermediate result
-Click any node to preview what it produced: layout boxes over the page, recognized lines with confidence, the final JSON. Debugging OCR stops being guesswork.
+Click any node to preview what it produced: layout boxes over the page, recognized lines with confidence, tables, LaTeX, the final JSON. Debugging OCR stops being guesswork.
 
 </td>
 <td width="50%" valign="top">
 
 ### 🚢 Prototype visually, ship headless
-The graph on the canvas *is* the production pipeline. Promote it, grab an API key, and `POST` documents to it. Batch jobs and per-document traces come for free.
+The graph on the canvas *is* the production pipeline. Save it as a pipeline, create an API key, and `POST` documents to it. Batch jobs and per-document traces are built in.
 
 </td>
 </tr>
@@ -81,13 +82,13 @@ The graph on the canvas *is* the production pipeline. Promote it, grab an API ke
 <td width="50%" valign="top">
 
 ### 🔒 Your documents stay home
-All default models are open-weight and run on your own machines. NVIDIA, AMD, and Apple Silicon GPUs are detected automatically, and the whole stack can run [fully air-gapped](frontend/src/content/docs/air-gapped.md).
+Every default model is open-weight and runs on your own machines. NVIDIA, AMD, and Apple Silicon GPUs are detected automatically, and the whole stack can run [fully air-gapped](frontend/src/content/docs/air-gapped.md). Cloud nodes exist, but they are opt-in.
 
 </td>
 <td width="50%" valign="top">
 
 ### 🧱 Schema-validated output
-Build an extraction schema field by field (or start from the Invoice or Receipt preset). Every LLM/VLM response is validated before it moves downstream. No more "the model returned prose instead of JSON".
+Build an extraction schema field by field, or start from the Invoice or Receipt preset. Every LLM/VLM response is validated before it moves downstream, so you never get prose where you expected JSON.
 
 </td>
 </tr>
@@ -101,7 +102,8 @@ Build an extraction schema field by field (or start from the Invoice or Receipt 
 | Mix models from different projects per step | ❌ | 🟡 lots of glue code | ✅ drag and drop |
 | Inspect the output of every step | 🟡 | ❌ | ✅ |
 | REST API, API keys, batch jobs | ✅ | ❌ build it yourself | ✅ |
-| Cost per page | 💸 metered | free | free |
+| Use hosted models when you want them | ✅ | 🟡 | ✅ opt-in, per node |
+| Cost per page | 💸 metered | free | free locally |
 | Works with no internet | ❌ | 🟡 | ✅ |
 
 ---
@@ -113,7 +115,7 @@ Build an extraction schema field by field (or start from the Invoice or Receipt 
 <td colspan="2"><img alt="A real OCRFlow canvas: PDF Loader feeding Surya Layout, Surya Text Detection, Surya Text Recognition, and a local structured-extract node" src="branding/readme/canvas.jpg"></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><sub><b>The canvas.</b> 30+ nodes in the palette, typed wires, and per-node run, re-run, and preview.</sub></td>
+<td colspan="2" align="center"><sub><b>The canvas.</b> A searchable model library, typed wires, and per-node run, re-run, and preview.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img alt="Previewing Surya layout boxes and recognized text lines with confidence bars" src="branding/readme/preview-text.jpg"></td>
@@ -136,7 +138,7 @@ You need **Docker** (Compose v2), **`make`**, and **Git**. A GPU is optional.
 ```bash
 git clone https://github.com/baselhusam/OCRFlow.git && cd OCRFlow
 cp backend/docker/.env.example backend/docker/.env
-echo "ADMIN_EMAIL=you@example.com" >> backend/docker/.env   # your email: this account becomes the admin
+echo "ADMIN_EMAIL=you@example.com" >> backend/docker/.env   # this account becomes the admin
 ```
 
 **2. Start the app**
@@ -161,9 +163,14 @@ make ocr-liquid    # Liquid AI :8104
 make ocr-unlimited # Baidu Unlimited-OCR :8105 (Apple Silicon: run make ocr-unlimited-setup once)
 ```
 
-Engines that aren't running show up greyed out in the canvas palette and light up as soon as they report healthy. Weights download on first use, so the first run of each model takes a few minutes. Check what's up with `make ocr-ps`, see which GPU overlay will be used with `make detect`, and list every command with `make help`.
+Engines that aren't running show up greyed out in the canvas library and light up once they report healthy. Weights download on first use, so the first run of each model takes a few minutes. `make ocr-ps` shows what's up, `make detect` shows which GPU overlay will be used, and `make help` lists every command.
 
-**4. Build your first pipeline.** In **Projects**, create a project, upload a PDF, and chain *PDF Loader* → *Surya Text Detection* → *Surya Text Recognition* → *Structured Extract* on the canvas. Run it and click any node to see its output.
+> [!NOTE]
+> **No GPU, or don't want to run engines yet?** Add an [OpenRouter](frontend/src/content/docs/openrouter.md) key under **Configuration → LLM & vision connections**. The vision models you enable appear in the library as **Cloud OCR** nodes, with nothing to start locally.
+
+**4. Build your first pipeline**
+
+Create a project in **Projects** and open its canvas. Pick a recipe such as *Invoice → JSON*, or drop a PDF anywhere on the board and the loader adds itself. Drag from an output pin into empty space to add the next node, press **Run**, and click any node to see its output. When you're happy with it, save it as a pipeline from the top bar's **⋯** menu.
 
 ### Where each engine runs
 
@@ -174,7 +181,7 @@ Engines that aren't running show up greyed out in the canvas palette and light u
 | macOS Apple Silicon | host process, MPS | Docker, CPU | host process, MLX |
 | Anything else | Docker, CPU | Docker, CPU | not supported |
 
-`make ocr-up` picks the right column for you. Override it with `ACCELERATOR=cpu|nvidia|amd|mlx`. Details in [GPU & accelerators](frontend/src/content/docs/gpu.md).
+`make ocr-up` picks the right row for you. Override it with `ACCELERATOR=cpu|nvidia|amd|mlx`. Details in [GPU & accelerators](frontend/src/content/docs/gpu.md).
 
 > [!NOTE]
 > **On Windows?** Run OCRFlow from a WSL2 shell with Docker Desktop's WSL integration turned on. `make` and the helper scripts expect a POSIX shell, and NVIDIA GPUs pass through to Docker under WSL2.
@@ -205,7 +212,7 @@ cp .env.local.example .env.local
 npm run dev                                # app on :3000
 ```
 
-The same steps are wrapped as `make install`, `make be-api`, `make be-worker`, and `make fe-dev`. Full details in [Installation](frontend/src/content/docs/installation.md).
+The same steps are wrapped as `make install`, `make be-api`, `make be-worker`, and `make fe-dev`. Liquid and Unlimited-OCR need their own virtualenvs because they pin a newer `transformers`; see [Installation](frontend/src/content/docs/installation.md).
 
 </details>
 
@@ -223,12 +230,13 @@ flowchart LR
     D -- "JSON" --> E[("✅ Validated<br/>invoice JSON")]
 ```
 
-Under the hood, a lightweight control plane orchestrates independent model services. The gateway never imports PyTorch; it forwards typed requests to whichever engine owns the model, and each engine loads its weights only when first used. You run only what you need.
+Under the hood, a lightweight control plane orchestrates independent model services. The gateway never imports PyTorch. It forwards typed requests to whichever engine owns the model, and each engine loads its weights the first time it's used, so you only run what you need.
 
 ```mermaid
 flowchart LR
     C["🖥️ Canvas UI<br/>🔑 REST API + keys"] --> G["⚙️ Control plane · make up<br/>FastAPI gateway · Celery worker<br/>PostgreSQL · Redis"]
-    G -- "typed JSON<br/>over HTTP" --> M["🧠 Model services · opt-in<br/>Surya · Docling · Paddle · Liquid<br/>Unlimited-OCR · Ollama · hosted LLMs"]
+    G -- "typed JSON<br/>over HTTP" --> M["🧠 Local engines · opt-in<br/>Surya · Docling · Paddle · Liquid<br/>Unlimited-OCR · Ollama"]
+    G -. "only if you add a cloud node" .-> H["☁️ Hosted models<br/>OpenRouter · OpenAI · Anthropic<br/>any OpenAI-compatible API"]
 ```
 
 You work with three objects:
@@ -236,16 +244,33 @@ You work with three objects:
 | Object | What it's for |
 | --- | --- |
 | **Project** | A free-form canvas for experimenting. Drop in a PDF or image, run one node or the whole graph, preview regions and text. |
-| **Pipeline** | A reusable graph with a defined input and output, promoted from a project. Pipelines can be nested as nodes inside other canvases. |
+| **Pipeline** | A reusable graph with a defined input and output, saved from a project. Pipelines can be nested as nodes inside other canvases. |
 | **Job** | A pipeline run over many documents at once, with a per-document trace. |
 
-Collections are first-class: run a page-level node across every page of a document, or fan a list out through an **Items** node. More in [How OCRFlow works](frontend/src/content/docs/concepts.md).
+Collections are first-class: run a page-level node across every page of a document with **Apply to all pages**, or fan a list of regions or pages out through an **Items** node. More in [How OCRFlow works](frontend/src/content/docs/concepts.md).
+
+---
+
+## 🎨 The canvas
+
+The editor is built for trying things fast:
+
+| | |
+| --- | --- |
+| **Recipes** | An empty canvas offers ready-wired chains: *Invoice → JSON*, *Scan → text*, *PDF → Markdown*, *Find layout*, *Ask about an image*. |
+| **Drop to load** | Drop a PDF or image anywhere on the board. The right loader is added, the file uploads, and its pages load in one step. |
+| **Quick add** | Press <kbd>A</kbd> or drag a wire into empty space. The menu only offers nodes that can accept what you're holding, and wires the new node in for you. |
+| **Typed, coloured wires** | Blue pages, amber regions, green text, orange tables, pink formulas, violet documents, yellow JSON. Compatible pins glow while you drag. |
+| **Inspector** | Parameters (including the schema builder), a type-aware Preview, and Connections with "can connect next" suggestions. |
+| **Safe editing** | Undo and redo (<kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd>), run cancellation, and an Undo toast on every delete. |
+
+Press <kbd>?</kbd> in the app for every shortcut, or <kbd>⌘K</kbd> for the command palette. Full guide: [Use the canvas](frontend/src/content/docs/canvas.md).
 
 ---
 
 ## 🧠 Models
 
-**30+ ready-to-run nodes across 7 engines**, with more providers (Tesseract, RapidOCR, docTR, Florence-2, ...) already in the registry as planned.
+**30+ ready-to-run nodes across six local engines**, plus hosted models when you want them. More providers (Tesseract, RapidOCR, docTR, Florence-2, ...) are already in the registry as planned.
 
 | Engine | What you get | License |
 | --- | --- | --- |
@@ -255,8 +280,11 @@ Collections are first-class: run a page-level node across every page of a docume
 | **[Liquid AI](frontend/src/content/docs/liquid.md)** | LFM2.5-VL-1.6B for prompted vision and schema-validated extraction | LFM Open License v1.0 |
 | **[Unlimited-OCR](frontend/src/content/docs/unlimited.md)** (Baidu) | End-to-end page parsing (text, tables, LaTeX, layout) and one-pass multi-page reading. Apple Silicon (MLX) or NVIDIA | MIT |
 | **Ollama** | Local Qwen3 0.6B and Qwen3.5 0.8B for text and vision prompts and structured JSON | Apache-2.0 |
-| **Connected LLM / VLM** | OpenAI, Anthropic, or any OpenAI-compatible endpoint for prompts and structured extraction | Provider terms |
-| **Loaders** | PDF to pages, image to page, pick a page | MIT |
+| **[Cloud OCR](frontend/src/content/docs/openrouter.md)** (OpenRouter) ☁️ | Any OpenRouter vision model (Qwen VL, Pixtral, Gemini Flash, ...) as a page → Markdown OCR node. You choose which models reach the canvas | Provider terms |
+| **[Connected LLM / VLM](frontend/src/content/docs/connect-models.md)** ☁️ | OpenAI, Anthropic, or any OpenAI-compatible endpoint (vLLM, LM Studio, llama.cpp) for prompts and structured extraction | Provider terms |
+| **[Loaders](frontend/src/content/docs/loaders.md)** | PDF to pages, image to page, pick a page | MIT |
+
+☁️ = sends the page to a hosted provider. Nothing in the default catalog does.
 
 > [!WARNING]
 > Surya's code is GPL-3.0. Check license compatibility before shipping it inside a proprietary product.
@@ -270,7 +298,7 @@ Full list with IDs, inputs, and outputs: [Model catalog](frontend/src/content/do
 - **Invoices and receipts to JSON.** Vendor, totals, and line items, validated against your schema.
 - **Scanned archives to searchable text.** Batch thousands of pages through a job and keep a trace per document.
 - **Scientific papers to Markdown and LaTeX.** Layout, reading order, tables, and formulas in one graph.
-- **Model bake-offs.** Run Surya, Docling, and Paddle side by side on your own documents before you commit to one.
+- **Model bake-offs.** Run Surya, Docling, Paddle, and a hosted VLM side by side on your own documents before you commit to one.
 - **Regulated and offline environments.** Healthcare, legal, finance, or government work where documents can't touch a third-party API.
 
 ---
@@ -316,9 +344,14 @@ print(run["status"], run["result"])
 <tr><td>
 
 ```bash
-curl -s -H "X-API-Key: $OCRFLOW_API_KEY"   -F "files=@invoice.pdf" -F "output_format=json"   http://localhost:8000/api/v1/developer/pipelines/$PIPELINE_ID/documents
+# Upload
+curl -s -H "X-API-Key: $OCRFLOW_API_KEY" \
+  -F "files=@invoice.pdf" -F "output_format=json" \
+  http://localhost:8000/api/v1/developer/pipelines/$PIPELINE_ID/documents
 
-curl -s -H "X-API-Key: $OCRFLOW_API_KEY"   http://localhost:8000/api/v1/developer/pipelines/$PIPELINE_ID/runs/$RUN_ID
+# Check the run
+curl -s -H "X-API-Key: $OCRFLOW_API_KEY" \
+  http://localhost:8000/api/v1/developer/pipelines/$PIPELINE_ID/runs/$RUN_ID
 ```
 
 </td></tr>
@@ -334,9 +367,10 @@ The full docs ship inside the app at **http://localhost:3000/documentation** (pr
 
 | | |
 | --- | --- |
-| **Get started** | [Quick start](frontend/src/content/docs/quick-start.md) · [Installation](frontend/src/content/docs/installation.md) · [GPU & accelerators](frontend/src/content/docs/gpu.md) · [Air-gapped deploy](frontend/src/content/docs/air-gapped.md) |
-| **Concepts** | [How it works](frontend/src/content/docs/concepts.md) · [Projects](frontend/src/content/docs/projects.md) · [Pipelines](frontend/src/content/docs/pipelines.md) · [Jobs](frontend/src/content/docs/jobs.md) · [Input & output](frontend/src/content/docs/input-output.md) |
-| **Guides** | [Canvas](frontend/src/content/docs/canvas.md) · [Connecting nodes](frontend/src/content/docs/connecting-nodes.md) · [Connect models](frontend/src/content/docs/connect-models.md) · [Running jobs](frontend/src/content/docs/running-jobs.md) · [Analytics](frontend/src/content/docs/analytics.md) · [Admin](frontend/src/content/docs/admin.md) |
+| **Get started** | [Introduction](frontend/src/content/docs/introduction.md) · [Quick start](frontend/src/content/docs/quick-start.md) · [Installation](frontend/src/content/docs/installation.md) · [GPU & accelerators](frontend/src/content/docs/gpu.md) · [Air-gapped deploy](frontend/src/content/docs/air-gapped.md) |
+| **Concepts** | [How it works](frontend/src/content/docs/concepts.md) · [Projects](frontend/src/content/docs/projects.md) · [Pipelines](frontend/src/content/docs/pipelines.md) · [Jobs](frontend/src/content/docs/jobs.md) · [Nodes & wires](frontend/src/content/docs/nodes.md) · [Input & output](frontend/src/content/docs/input-output.md) |
+| **Guides** | [Canvas](frontend/src/content/docs/canvas.md) · [Connecting nodes](frontend/src/content/docs/connecting-nodes.md) · [Create a pipeline](frontend/src/content/docs/create-pipeline.md) · [Running jobs](frontend/src/content/docs/running-jobs.md) · [Connect models](frontend/src/content/docs/connect-models.md) · [OpenRouter](frontend/src/content/docs/openrouter.md) · [Analytics](frontend/src/content/docs/analytics.md) · [Admin](frontend/src/content/docs/admin.md) |
+| **Models** | [Catalog](frontend/src/content/docs/models.md) · [Loaders](frontend/src/content/docs/loaders.md) · [Layouts](frontend/src/content/docs/layouts.md) · [Docling](frontend/src/content/docs/docling.md) · [Surya](frontend/src/content/docs/surya.md) · [Paddle](frontend/src/content/docs/paddle.md) · [Liquid](frontend/src/content/docs/liquid.md) · [Unlimited-OCR](frontend/src/content/docs/unlimited.md) |
 | **Reference** | [Make commands](frontend/src/content/docs/commands.md) · [API](frontend/src/content/docs/api.md) · [Environment variables](frontend/src/content/docs/environment.md) · [Keyboard shortcuts](frontend/src/content/docs/keyboard-shortcuts.md) |
 
 <details>
@@ -345,16 +379,16 @@ The full docs ship inside the app at **http://localhost:3000/documentation** (pr
 <br>
 
 **Do I need a GPU?**<br>
-No. Everything except Unlimited-OCR has a CPU path, and smaller models (Qwen3 0.6B, PP-OCR) are quick on CPU. With an NVIDIA, AMD, or Apple Silicon GPU, OCRFlow detects it and uses it automatically.
+No. Everything except Unlimited-OCR has a CPU path, and smaller models (Qwen3 0.6B, PP-OCR) are quick on CPU. With an NVIDIA, AMD, or Apple Silicon GPU, OCRFlow detects it and uses it automatically. If you'd rather not run models at all, OpenRouter's Cloud OCR nodes work without any local engine.
 
 **Does any data leave my machine?**<br>
-Not unless you add a node that calls a hosted provider like OpenAI or Anthropic. The default catalog is entirely local, and the stack runs [air-gapped](frontend/src/content/docs/air-gapped.md).
+Only if you add a node that calls a hosted provider (OpenRouter, OpenAI, Anthropic, or a remote endpoint you configure). The default catalog is entirely local, and the stack runs [air-gapped](frontend/src/content/docs/air-gapped.md).
 
 **Can I bring my own model?**<br>
 Yes. Point a Connected LLM/VLM node at any OpenAI-compatible endpoint (vLLM, LM Studio, llama.cpp server, ...). To add a new engine as first-class nodes, follow the per-task checklist in [`MODEL_CATALOG.md`](backend/docs/MODEL_CATALOG.md).
 
-**Something isn't showing up in the palette.**<br>
-Run `make ocr-ps` to see which engines are healthy and `make ocr-logs` to follow their logs. The gateway's view of every provider is at `GET http://localhost:8000/api/v1/models/runtime`.
+**Something isn't showing up in the library.**<br>
+Run `make ocr-ps` to see which engines are healthy and `make ocr-logs` to follow their logs. The gateway's view of every provider is at `GET http://localhost:8000/api/v1/models/runtime`. With **Only online** turned off, the ⓘ on an offline node shows the `make` command that starts its engine.
 
 **Is it production-ready?**<br>
 OCRFlow is under active development. The pipeline API, API keys, batch jobs, and analytics are in place; expect the canvas and catalog to keep moving quickly.
@@ -370,6 +404,8 @@ OCRFlow is under active development. The pipeline API, API keys, batch jobs, and
 - [x] Auto-detected NVIDIA / AMD / Apple GPU serving and air-gapped deploys
 - [x] Developer API keys, per-key usage, workspace and admin analytics
 - [x] Collections: apply-to-all-pages, Items fan-out, structured schema builder
+- [x] New flow editor: recipes, drop-to-load, quick add, undo/redo, run cancellation
+- [x] Cloud OCR through OpenRouter with per-model enablement
 - [ ] Server-side map and fan-in for collections
 - [ ] More standalone engines (Tesseract, RapidOCR, docTR, Florence-2, ...)
 - [ ] Export nodes and pipeline presets
@@ -403,6 +439,7 @@ OCRFlow/
 │   └── requirements*.txt      core / dev / docling / surya / paddle / liquid / unlimited
 ├── frontend/                Next.js 16 app (React 19, React Flow, Tailwind v4, shadcn/ui)
 │   └── src/content/docs/      in-app documentation
+├── docs/                    project website (GitHub Pages)
 ├── branding/                logos, brand guidelines, design system
 ├── scripts/                 accelerator detection, host OCR runner
 ├── docker-compose.yml       full-stack compose entrypoint
@@ -414,7 +451,7 @@ OCRFlow/
 | Frontend | Next.js 16, React 19, TypeScript, React Flow, Tailwind CSS v4, shadcn/ui, Framer Motion, Recharts |
 | Backend | FastAPI, SQLAlchemy 2 (async), Alembic, Pydantic, Celery |
 | Data | PostgreSQL, Redis |
-| Inference | Docling, Surya, PaddleOCR, Transformers, MLX, Ollama, each in its own service |
+| Inference | Docling, Surya, PaddleOCR, Transformers, MLX, vLLM, Ollama, each in its own service |
 
 </details>
 
@@ -434,7 +471,7 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report vulnerabilit
 
 OCRFlow is released under the [MIT License](LICENSE). Model weights and upstream libraries keep their own licenses; see the [model table](#-models).
 
-OCRFlow stands on the shoulders of [Docling](https://github.com/docling-project/docling), [Surya](https://github.com/datalab-to/surya), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [Liquid AI](https://www.liquid.ai/), [Unlimited-OCR](https://huggingface.co/baidu/Unlimited-OCR), [Ollama](https://github.com/ollama/ollama), and [React Flow](https://github.com/xyflow/xyflow). Thank you.
+OCRFlow stands on the shoulders of [Docling](https://github.com/docling-project/docling), [Surya](https://github.com/datalab-to/surya), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [Liquid AI](https://www.liquid.ai/), [Unlimited-OCR](https://huggingface.co/baidu/Unlimited-OCR), [Ollama](https://github.com/ollama/ollama), [OpenRouter](https://openrouter.ai/), and [React Flow](https://github.com/xyflow/xyflow). Thank you.
 
 <div align="center">
 <br>
