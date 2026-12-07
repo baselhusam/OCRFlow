@@ -86,9 +86,14 @@ class SuryaTextRecognitionRunner(BaseRunner[TextRecognitionInput, TextRecognitio
             ocr_result.image_bbox, pil.width, pil.height
         )
 
+        # Surya returns empty text for detected boxes that hold no glyphs (table rules,
+        # hairline slivers). They are not text lines: drop them instead of failing the page.
+        recognized = [
+            line for line in ocr_result.text_lines if (line.text or "").strip()
+        ]
         lines = [
             ocr_line_to_text_line(line, f"l{index + 1}", width, height)
-            for index, line in enumerate(ocr_result.text_lines)
+            for index, line in enumerate(recognized)
         ]
         validate_recognized_lines(
             lines, confidence_threshold=input.options.confidence_threshold

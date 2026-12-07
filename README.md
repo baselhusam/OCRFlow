@@ -14,6 +14,7 @@
 <p>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-5B2EEF.svg?style=flat-square"></a>
   <a href="https://github.com/baselhusam/OCRFlow/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baselhusam/OCRFlow/ci.yml?branch=main&style=flat-square&label=CI&color=5B2EEF"></a>
+  <a href="https://github.com/baselhusam/OCRFlow/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/baselhusam/OCRFlow?style=flat-square&color=5B2EEF"></a>
   <a href="https://github.com/baselhusam/OCRFlow/releases"><img alt="Release" src="https://img.shields.io/github/v/release/baselhusam/OCRFlow?style=flat-square&color=141225"></a>
   <img alt="Self-hosted" src="https://img.shields.io/badge/self--hosted-100%25-141225.svg?style=flat-square">
   <img alt="Runs on NVIDIA, AMD, Apple Silicon, CPU" src="https://img.shields.io/badge/runs%20on-NVIDIA%20·%20AMD%20·%20Apple%20Silicon%20·%20CPU-141225.svg?style=flat-square">
@@ -41,7 +42,7 @@
 <br>
 
 > [!TIP]
-> **Three commands to a running canvas:** `git clone` → `make up` → open `localhost:3000`. [Jump to Quick start ↓](#-quick-start)
+> **Running canvas in three steps:** `git clone` → `make up && make db-migrate` → open `localhost:3000`. [Jump to Quick start ↓](#-quick-start)
 
 ---
 
@@ -262,9 +263,9 @@ The editor is built for trying things fast:
 | **Quick add** | Press <kbd>A</kbd> or drag a wire into empty space. The menu only offers nodes that can accept what you're holding, and wires the new node in for you. |
 | **Typed, coloured wires** | Blue pages, amber regions, green text, orange tables, pink formulas, violet documents, yellow JSON. Compatible pins glow while you drag. |
 | **Inspector** | Parameters (including the schema builder), a type-aware Preview, and Connections with "can connect next" suggestions. |
-| **Safe editing** | Undo and redo (<kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd>), run cancellation, and an Undo toast on every delete. |
+| **Safe editing** | Undo and redo (<kbd>⌘/Ctrl</kbd>+<kbd>Z</kbd> / <kbd>⌘/Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>Z</kbd>), run cancellation, and an Undo toast on every delete. |
 
-Press <kbd>?</kbd> in the app for every shortcut, or <kbd>⌘K</kbd> for the command palette. Full guide: [Use the canvas](frontend/src/content/docs/canvas.md).
+Press <kbd>?</kbd> in the app for every shortcut, or <kbd>⌘/Ctrl</kbd>+<kbd>K</kbd> for the command palette. Full guide: [Use the canvas](frontend/src/content/docs/canvas.md).
 
 ---
 
@@ -363,7 +364,7 @@ Send up to 50 files per request. Each upload returns a `job_id`, so you can trac
 
 ## 📚 Documentation
 
-The full docs ship inside the app at **http://localhost:3000/documentation** (press <kbd>⌘K</kbd> to search). Sources live in [`frontend/src/content/docs/`](frontend/src/content/docs/):
+The full docs ship inside the app at **http://localhost:3000/documentation** (press <kbd>⌘/Ctrl</kbd>+<kbd>K</kbd> to search). Sources live in [`frontend/src/content/docs/`](frontend/src/content/docs/):
 
 | | |
 | --- | --- |
@@ -462,6 +463,8 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report vulnerabilit
 <div align="center">
 
 ### ⭐ If OCRFlow saves you from one more OCR glue script, a star helps other people find it.
+
+<a href="https://star-history.com/#baselhusam/OCRFlow&Date"><img alt="Star history" src="https://api.star-history.com/svg?repos=baselhusam/OCRFlow&type=Date" width="600"></a>
 
 </div>
 

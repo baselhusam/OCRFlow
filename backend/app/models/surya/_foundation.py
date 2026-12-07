@@ -74,9 +74,13 @@ async def get_foundation_predictor(config: ModelConfig) -> FoundationPredictor:
 
 
 async def get_layout_predictor(config: ModelConfig) -> LayoutPredictor:
-    """Share one LayoutPredictor across surya/layout and surya/reading-order."""
+    """Share one LayoutPredictor across surya/layout and surya/reading-order.
+
+    Layout runs on its own foundation weights (``LAYOUT_MODEL_CHECKPOINT``). The shared
+    ``FoundationPredictor()`` loads the text-recognition checkpoint, and a LayoutPredictor
+    built on it returns a single bogus centre box instead of real regions.
+    """
     global _layout, _layout_config_key
-    foundation = await get_foundation_predictor(config)
     config_key = (device_to_torch(config.device), str(config.model_cache_dir))
     if _layout is not None and _layout_config_key == config_key:
         return _layout
@@ -86,9 +90,19 @@ async def get_layout_predictor(config: ModelConfig) -> LayoutPredictor:
             return _layout
 
         def _load_layout() -> LayoutPredictor:
-            from surya.layout import LayoutPredictor
+            try:
+                from surya.foundation import FoundationPredictor
+                from surya.layout import LayoutPredictor
+                from surya.settings import settings
+            except ImportError as exc:
+                raise ModelLoadError(
+                    "surya-ocr is not installed. Install with: pip install -r requirements-surya.txt"
+                ) from exc
 
-            return LayoutPredictor(foundation)
+            _check_transformers_compat()
+            _configure_surya_env(config)
+            os.environ.setdefault("LAYOUT_BATCH_SIZE", "4")
+            return LayoutPredictor(FoundationPredictor(checkpoint=settings.LAYOUT_MODEL_CHECKPOINT))
 
         _layout = await run_sync(_load_layout)
         _layout_config_key = config_key
